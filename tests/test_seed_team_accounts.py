@@ -53,7 +53,7 @@ def test_seed_merges_shipped_demo_accounts_into_team_accounts(app):
         db.session.commit()
 
         from seed import seed_database
-        seed_database()
+        seed_database(force_reset=True)
         seed_database()
 
         _check_team(app)
@@ -78,7 +78,7 @@ def test_seed_merges_duplicates_when_both_accounts_exist(app):
         db.session.commit()
         issue_count = Issue.query.count()
 
-        seed_database()
+        seed_database(force_reset=True)
 
         _check_team(app)
         assert Issue.query.count() == issue_count
@@ -87,3 +87,23 @@ def test_seed_merges_duplicates_when_both_accounts_exist(app):
         assert entry.actor.is_deleted and entry.actor.first_name == 'Aathi'
         aakash = User.query.filter_by(email='aakash@intellitrack.dev').first()
         assert ProjectMembership.query.filter_by(user_id=aakash.id, project_id=proj.id).count() == 1
+
+
+def test_seed_does_not_overwrite_existing_users(app):
+    """Running seed_database() again must preserve custom passwords, names, roles, and active flags."""
+    with app.app_context():
+        from seed import seed_database
+        seed_database()
+
+        dev = User.query.filter_by(email='deepanshu@intellitrack.dev').first()
+        dev.password_hash = 'custom-user-hash'
+        dev.first_name = 'CustomFirst'
+        dev.is_active = False
+        db.session.commit()
+
+        seed_database()
+
+        refreshed = User.query.filter_by(email='deepanshu@intellitrack.dev').first()
+        assert refreshed.password_hash == 'custom-user-hash'
+        assert refreshed.first_name == 'CustomFirst'
+        assert refreshed.is_active is False

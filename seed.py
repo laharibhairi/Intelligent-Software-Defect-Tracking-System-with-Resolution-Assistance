@@ -128,8 +128,12 @@ def reassign_issues_held_by_non_developers(developers):
         db.session.flush()
 
 
-def seed_database():
-    """Populate database with demo users, projects, issues, and audit records."""
+def seed_database(force_reset=False):
+    """Populate database with demo users, projects, issues, and audit records.
+
+    Existing user passwords, roles, profile names, active status, and issue
+    assignments are preserved unless force_reset=True is explicitly passed.
+    """
 
     admin_hash = _resolve_password_hash(
         ['SEED_ADMIN_PASSWORD_HASH', 'ADMIN_PASSWORD_HASH'],
@@ -221,20 +225,19 @@ def seed_database():
             db.session.flush()
             users[udata['username']] = user
         else:
-            # The email is already taken (for example by an older demo account in a
-            # shipped database): make that account the team account, so the role,
-            # name and password always match the list above.
-            existing.password_hash = udata['password_hash']
-            existing.role = udata['role']
-            existing.first_name = udata['first_name']
-            existing.last_name = udata['last_name']
-            existing.is_active = True
-            name_owner = User.query.filter_by(username=udata['username']).first()
-            if name_owner is None or name_owner.id == existing.id:
-                existing.username = udata['username']
+            if force_reset:
+                existing.password_hash = udata['password_hash']
+                existing.role = udata['role']
+                existing.first_name = udata['first_name']
+                existing.last_name = udata['last_name']
+                existing.is_active = True
+                name_owner = User.query.filter_by(username=udata['username']).first()
+                if name_owner is None or name_owner.id == existing.id:
+                    existing.username = udata['username']
             users[udata['username']] = existing
 
-    reassign_issues_held_by_non_developers([users['hanvith'], users['aathilakshmi'], users['deepanshu']])
+    if force_reset:
+        reassign_issues_held_by_non_developers([users['hanvith'], users['aathilakshmi'], users['deepanshu']])
 
     admin_user = users['saisanath']
     dev1 = users['hanvith']

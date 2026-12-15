@@ -282,8 +282,10 @@ def create_app(config_name=None):
             click.echo("Initialized the database tables successfully.")
 
     @app.cli.command('seed-db')
-    def seed_db_command():
-        """Seed the database with realistic demo data."""
+    @click.option('--reset-accounts', is_flag=True, default=False,
+                  help='Reset existing demo team accounts and merge legacy emails.')
+    def seed_db_command(reset_accounts):
+        """Seed the database with realistic demo data without overwriting existing records."""
         with app.app_context():
             import models  # noqa: F401
             db.create_all()
@@ -291,7 +293,7 @@ def create_app(config_name=None):
                 click.echo(f"Added missing column {name}.")
             ensure_audit_triggers()
             from seed import seed_database
-            seed_database()
+            seed_database(force_reset=reset_accounts)
             click.echo("Database seeded successfully with demo projects, users, and issues.")
 
     @app.cli.command('seed-if-empty')
