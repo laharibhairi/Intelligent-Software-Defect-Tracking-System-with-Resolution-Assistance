@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IntelliTrack | Bug Tracking System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+
+<body class="landing-page">
+
+    <!-- NAVIGATION -->
+    <header class="landing-header">
+
+        <a href="#home" class="landing-brand">
+            <span class="brand-bug">🐞</span>
+            <span class="brand-name">Intelli<span>Track</span></span>
+        </a>
+
+        <nav class="landing-nav">
+            <a href="{{ url_for('dashboard.root') }}" class="nav-link active"> Home </a>
+            <a href="{{ url_for('dashboard.about') }}"class="nav-link"> About Us </a>
+
+            <a href="{{ url_for('auth.login') }}" class="login-button">
+                <span class="login-icon">👤</span>
+                Login
+            </a>
+        </nav>
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <main>
+
+        <section class="landing-hero" id="home">
+
+            <!-- LEFT CONTENT -->
+            <div class="hero-content" id="about">
+
+                <h1>
+                    Intelli<span>Track</span>
+                </h1>
+
+                <p>
+                    A simple bug tracking system to<br class="desktop-break">
+                    report, track and manage issues.
+                </p>
+
+            </div>
+
+
+            <!-- RIGHT ILLUSTRATION -->
+            <div class="hero-illustration">
+
+                <img
+                    src="{{ url_for('static', filename='images/landing-illustration.jpg') }}"
+                    alt="Person managing software bugs using an illustrated checklist"
+                >
+
+            </div>
+
+        </section>
+
+        <!-- WHY INTELLITRACK SECTION -->
+        <section class="why-intellitrack" id="why-intellitrack">
+
+            <!-- SECTION HEADING -->
+            <div class="why-heading">
+                <span class="section-label">WHY INTELLITRACK?</span>
+                <h2>Redefine the way you collaborate.</h2>
+            </div>
+
+            <!-- FEATURE SHOWCASE -->
+            <div class="feature-showcase">
+
+                <!-- LEFT FEATURE TABS -->
+                <div class="feature-tabs">
+
+                    <button class="feature-tab active"
+                            data-feature="workflow">
+                        <span class="feature-icon">◎</span>
+                        <span>Connect your entire workflow</span>
+                    </button>
+
+                    <button class="feature-tab"
+                            data-feature="coordination">
+                        <span class="feature-icon">ϟ</span>
+                        <span>Coordinate teams with speed</span>
+                    </button>
+
+                    <button class="feature-tab"
+                            data-feature="rework">
+                        <span class="feature-icon">▱</span>
+                        <span>Eliminate rework</span>
+                    </button>
+
+                    <button class="feature-tab"
+                            data-feature="scaling">
+                        <span class="feature-icon">▥</span>
+                        <span>Scale your success without limits</span>
+                    </button>
+
+                </div>
+
+                <!-- RIGHT DESCRIPTION PANEL -->
+                <div class="feature-details" aria-live="polite">
+
+                    <div class="feature-visual" id="feature-visual">
+                        <span class="visual-symbol">◎</span>
+                        <span class="visual-caption">
+                            One unified workflow
+                        </span>
+                    </div>
+
+                    <div class="feature-divider"></div>
+
+                    <div class="feature-description">
+
+                        <h3 id="feature-title">
+                            Connect your entire workflow
+                        </h3>
+
+                        <p id="feature-text">
+                            Stop juggling disparate tools and spreadsheets.
+                            IntelliTrack brings your defect tracking, sprints,
+                            and resolution workflows into one unified platform,
+                            keeping all project data, communication, and
+                            progress in one place.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- BOTTOM FEATURE HIGHLIGHTS -->
+            <div class="feature-highlights">
+
+                <div class="highlight-item">
+                    <span>🐞</span>
+                    <p>Smart Bug Tracking</p>
+                </div>
+
+                <div class="highlight-item">
+                    <span>▱</span>
+                    <p>Sprint Management</p>
+                </div>
+
+                <div class="highlight-item">
+                    <span>▥</span>
+                    <p>Powerful Analytics</p>
+                </div>
+
+                <div class="highlight-item">
+                    <span>♧</span>
+                    <p>Team Collaboration</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+
+</body>
+</html>

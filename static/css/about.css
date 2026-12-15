@@ -1,0 +1,417 @@
+/* ==========================================
+   INTELLITRACK - ABOUT US PAGE
+========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #ffffff;
+    color: #111333;
+    overflow-x: hidden;
+}
+
+/* ==========================================
+   NAVIGATION BAR
+========================================== */
+
+.about-navbar {
+    width: 100%;
+    max-width: 1200px;
+    margin: auto;
+    padding: 35px 25px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 10;
+    background: transparent;
+}
+
+.about-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #171638;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    width: max-content;
+    min-width: max-content;
+}
+
+.logo-icon {
+    font-size: 43px;
+}
+
+.about-logo > span {
+    flex: 0 0 auto;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.about-logo .logo-icon {
+    flex: 0 0 auto;
+    width: auto;
+}
+
+.about-logo span span {
+    color: #8139c5;
+}
+
+.about-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 65px;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.about-nav-links a {
+    text-decoration: none;
+    color: #171638;
+    font-size: 19px;
+    font-weight: 600;
+    position: relative;
+    transition: color 0.25s ease;
+}
+
+.about-nav-links a:hover,
+.about-nav-links a.active {
+    color: #171638;
+}
+
+.about-nav-links a.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -12px;
+    width: 100%;
+    height: 4px;
+    background: #8538d1;
+    border-radius: 10px;
+}
+
+.about-nav-links .login-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 30px;
+    border: 2px solid #171638;
+    border-radius: 35px;
+    color: #171638;
+    font-size: 19px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.25s ease;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.login-button span {
+    color: #171638;
+    font-size: 21px;
+}
+
+/* ==========================================
+   MAIN PAGE BACKGROUND
+========================================== */
+
+.about-main {
+    min-height: calc(100vh - 74px);
+    position: relative;
+    isolation: isolate;
+    padding: 35px 6% 95px;
+    background: linear-gradient(
+        120deg,
+        #ffffff 0%,
+        #fdfbff 65%,
+        #faf5ff 100%
+    );
+}
+
+/* Lavender decorative corners */
+
+.about-main::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 140px;
+    background: #f0ddff;
+    border-radius: 0 0 100% 0;
+    z-index: -1;
+}
+
+.about-main::after {
+    content: "";
+    position: absolute;
+    right: -80px;
+    top: 220px;
+    width: 300px;
+    height: 260px;
+    background: #f1e2ff;
+    border-radius: 60% 0 0 60%;
+    z-index: -1;
+}
+
+/* ==========================================
+   ABOUT HERO
+========================================== */
+
+.about-hero {
+    text-align: center;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-top: 0;
+}
+
+.about-hero h1 {
+    font-size: clamp(38px, 4.5vw, 62px);
+    line-height: 1.13;
+    font-weight: 850;
+    letter-spacing: -1.8px;
+    color: #111332;
+    margin-bottom: 22px;
+}
+
+.about-hero h1 span {
+    color: #8139c5;
+}
+
+.about-hero p {
+    max-width: 920px;
+    margin: 0 auto;
+    font-size: 21px;
+    line-height: 1.55;
+    color: #28263d;
+}
+
+/* ==========================================
+   HOW IT WORKS
+========================================== */
+
+.how-it-works {
+    max-width: 1450px;
+    margin: 42px auto 0;
+    text-align: center;
+}
+
+.how-heading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 9px;
+}
+
+.how-heading span {
+    width: 75px;
+    height: 3px;
+    background: #8737d3;
+    border-radius: 5px;
+}
+
+.how-heading h2 {
+    font-size: 39px;
+    font-weight: 800;
+    color: #141432;
+}
+
+.how-subtitle {
+    font-size: 19px;
+    color: #353047;
+    margin-bottom: 38px;
+}
+
+/* ==========================================
+   WORKFLOW CARDS
+========================================== */
+
+.workflow-container {
+    display: grid;
+    grid-template-columns: 1fr 35px 1fr 35px 1fr 35px 1fr;
+    align-items: center;
+    gap: 10px;
+}
+
+.workflow-card {
+    min-height: 245px;
+    padding: 18px 15px;
+    border: 1.5px solid #e8d7ff;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 5px 10px rgba(119, 57, 180, 0.09);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.workflow-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 25px rgba(119, 57, 180, 0.16);
+}
+
+.workflow-icon {
+    width: 92px;
+    height: 88px;
+    border-radius: 19px;
+    background: #f0e2ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7830c8;
+    margin-bottom: 12px;
+}
+
+.workflow-icon svg {
+    width: 65px;
+    height: 65px;
+}
+
+.workflow-card h3 {
+    font-size: 19px;
+    font-weight: 800;
+    color: #17152f;
+    margin-bottom: 10px;
+}
+
+.workflow-card p {
+    max-width: 245px;
+    font-size: 16px;
+    line-height: 1.45;
+    color: #29263d;
+}
+
+.workflow-arrow {
+    color: #8737d3;
+    font-size: 37px;
+    font-weight: 600;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1000px) {
+
+    .workflow-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .workflow-arrow {
+        display: none;
+    }
+
+    .about-hero h1 {
+        font-size: 45px;
+    }
+
+    .about-hero p {
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .about-navbar {
+        height: auto;
+        min-height: 70px;
+        padding: 14px 5%;
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+
+    .about-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: #171638;
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .about-nav-links {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .about-nav-links a {
+        font-size: 19px;
+    }
+
+    .about-nav-links .login-button {
+        padding: 8px 14px;
+    }
+
+    .about-main {
+        padding: 45px 5% 65px;
+    }
+
+    .about-hero h1 {
+        font-size: 36px;
+        letter-spacing: -1px;
+    }
+
+    .about-hero p {
+        font-size: 16px;
+    }
+
+    .how-it-works {
+        margin-top: 40px;
+    }
+
+    .how-heading {
+        gap: 10px;
+    }
+
+    .how-heading span {
+        width: 30px;
+    }
+
+    .how-heading h2 {
+        font-size: 27px;
+    }
+
+    .how-subtitle {
+        font-size: 15px;
+    }
+
+    .workflow-container {
+        grid-template-columns: 1fr;
+    }
+
+    .workflow-card {
+        min-height: 220px;
+    }
+}
+
+.login-button .login-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-button .login-icon svg {
+    width: 32px;
+    height: 32px;
+    fill: currentColor;
+}

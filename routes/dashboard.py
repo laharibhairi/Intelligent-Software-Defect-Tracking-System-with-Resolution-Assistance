@@ -11,10 +11,17 @@ dashboard_bp = Blueprint('dashboard', __name__)
 
 
 @dashboard_bp.route('/')
-@login_required
 def root():
-    """Redirect to role-specific dashboard."""
-    return redirect(url_for('dashboard.index'))
+    """Show public landing page or redirect authenticated users."""
+    if current_user.is_authenticated:
+        return redirect(url_for('dashboard.index'))
+
+    return render_template('landing.html')
+
+@dashboard_bp.route('/about')
+def about():
+    """Display the public About Us page."""
+    return render_template('about.html')
 
 
 @dashboard_bp.route('/dashboard')
