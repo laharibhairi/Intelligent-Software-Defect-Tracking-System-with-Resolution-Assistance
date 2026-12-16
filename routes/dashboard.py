@@ -1,11 +1,12 @@
 """Role-specific dashboard routes."""
 
-from flask import Blueprint, render_template, redirect, url_for
+from flask import Blueprint, render_template, redirect, url_for, jsonify
 from flask_login import login_required, current_user
 from models.issue import Issue
 from models.activity import Activity
 from models.project import Project, ProjectMembership
 from services.analytics_service import AnalyticsService
+from datetime import datetime, timedelta
 
 dashboard_bp = Blueprint('dashboard', __name__)
 
@@ -79,6 +80,25 @@ def reporter_dashboard():
         ])
     ).count()
 
+    # Priority distribution for reporter's issues
+    priority_counts = {
+        'critical': reported_query.filter(
+            Issue.severity == Issue.SEV_CRITICAL
+        ).count(),
+
+        'major': reported_query.filter(
+            Issue.severity == Issue.SEV_MAJOR
+        ).count(),
+
+        'minor': reported_query.filter(
+            Issue.severity == Issue.SEV_MINOR
+        ).count(),
+
+        'trivial': reported_query.filter(
+            Issue.severity == Issue.SEV_TRIVIAL
+        ).count(),
+    }
+
     # 2. Latest 10 reported issues – all statuses included
     recent_issues = reported_query.order_by(
         Issue.created_at.desc()
@@ -128,4 +148,85 @@ def reporter_dashboard():
         awaiting_verification=awaiting_verification,
         projects=projects,
         recent_activities=recent_activities,
+        priority_counts=priority_counts
     )
+
+@dashboard_bp.route('/api/reporter/issue-trends', methods=['GET'])
+@login_required
+def reporter_issue_trends():
+    """Return weekly reported and resolved issue trends for the current reporter."""
+
+    today = datetime.utcnow().date()
+    start_date = today - timedelta(days=29)
+
+    start_datetime = datetime.combine(
+        start_date, datetime.min.time()
+    )
+    end_datetime = datetime.combine(
+        today + timedelta(days=1), datetime.min.time()
+    )
+
+    # Five weekly buckets
+    labels = []
+    reported = [0] * 5
+    resolved = [0] * 5
+
+    for week in range(5):
+        week_start = start_date + timedelta(days=week * 7)
+        week_end = min(
+            week_start + timedelta(days=6), today
+        )
+
+        labels.append(week_start.strftime('%b %d'))
+
+    # Fetch issues reported by the logged-in reporter
+    reported_issues = Issue.query.filter(
+        Issue.reporter_id == current_user.id,
+        Issue.created_at >= start_datetime,
+        Issue.created_at < end_datetime
+    ).all()
+
+    # Count reported issues by week
+    for issue in reported_issues:
+        issue_date = issue.created_at.date()
+        week_index = (issue_date - start_date).days // 7
+
+        if 0 <= week_index < 5:
+            reported[week_index] += 1
+
+    # Fetch actual resolution events from activity history
+    resolution_events = Activity.query.join(
+        Issue, Activity.issue_id == Issue.id
+    ).filter(
+        Issue.reporter_id == current_user.id,
+        Activity.event_type == Activity.EVT_STATUS_CHANGED,
+        Activity.field_name == 'status',
+        Activity.new_value.in_(['resolved', 'closed']),
+        Activity.created_at >= start_datetime,
+        Activity.created_at < end_datetime
+    ).all()
+
+    # Count distinct issues resolved in each week
+    resolved_issues_by_week = [set() for _ in range(5)]
+
+    for activity in resolution_events:
+        event_date = activity.created_at.date()
+        week_index = (event_date - start_date).days // 7
+
+        if 0 <= week_index < 5:
+            resolved_issues_by_week[week_index].add(
+                activity.issue_id
+            )
+
+    resolved = [
+        len(issue_ids)
+        for issue_ids in resolved_issues_by_week
+    ]
+
+    return jsonify({
+        'success': True,
+        'period': 'last_30_days',
+        'labels': labels,
+        'reported': reported,
+        'resolved': resolved
+    })

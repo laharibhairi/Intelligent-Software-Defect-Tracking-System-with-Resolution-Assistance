@@ -172,7 +172,7 @@
         this._renderLine(width,height,labels,this.data.datasets || []);
       } else if (this.type === 'bar') {
         if (this.options && this.options.indexAxis === 'y') {
-          this._renderHorizontalBar(width, height, labels, values);
+          this._renderHorizontalBar(width, height, labels, values, dataset.backgroundColor);
         } else {
           this._renderVerticalBar(width, height, labels, values, dataset.backgroundColor);
         }
@@ -350,165 +350,248 @@
       }
     }
 
-    _renderHorizontalBar(w, h, labels, values) {
-      const ctx = this.ctx;
-      const padTop = 14;
-      const padBottom = 14;
-      const padLeft = 110;
-      const padRight = 44;
-      const cw = w - padLeft - padRight;
-      const ch = h - padTop - padBottom;
-
-      const numValues = values.map((v) => Number(v) || 0);
-      const maxVal = Math.max(...numValues, 1);
-      const rowH = ch / labels.length;
-      const barH = Math.min(12, Math.max(8, rowH * 0.52));
-
-      for (let i = 0; i < labels.length; i++) {
-        const cy = padTop + i * rowH + rowH / 2;
-        const by = cy - barH / 2;
-        const val = numValues[i];
-
-        // Category Label
-        ctx.font = '500 11px "Inter", "Helvetica Neue", sans-serif';
-        ctx.fillStyle = PALETTE.teal;
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(labels[i], padLeft - 10, cy);
-
-        // Background Track
-        ctx.beginPath();
-        ctx.fillStyle = PALETTE.lineSoft;
-        drawRoundRect(ctx, padLeft, by, cw, barH, 3);
-        ctx.fill();
-
-        // Progress Bar
-        const barW = Math.max(4, (val / maxVal) * cw);
-        ctx.beginPath();
-        ctx.fillStyle = PALETTE.teal;
-        drawRoundRect(ctx, padLeft, by, barW, barH, 3);
-        ctx.fill();
-
-        // Count Badge
-        ctx.font = '600 11px "Inter", "Helvetica Neue", sans-serif';
-        ctx.fillStyle = PALETTE.muted;
-        ctx.textAlign = 'left';
-        ctx.fillText(val, padLeft + barW + 8, cy);
-      }
-    }
-
     _renderLine(w, h, labels, datasets) {
       const ctx = this.ctx;
-      const padTop = 30;
-      const padBottom = 32;
-      const padLeft = 36;
-      const padRight = 16;
+  
+      const padTop = 48;
+      const padBottom = 35;
+      const padLeft = 42;
+      const padRight = 18;
+  
       const cw = w - padLeft - padRight;
       const ch = h - padTop - padBottom;
-
-      if (!Array.isArray(datasets) || !datasets.length) {
-        this._renderEmpty(w, h, 'No chart data available');
-        return;
-      }
-
-      const series = datasets.map((dataset, index) => ({
-        label: dataset.label || `Series ${index + 1}`,
-        values: (dataset.data || []).map(value => Number(value) || 0),
-        color: typeof dataset.borderColor === 'string'
-          ? dataset.borderColor
-          : (index === 0 ? PALETTE.teal : PALETTE.statusResolved)
-      }));
-
-      const maxVal = Math.max(
-        ...series.flatMap(item => item.values),
-        1
+  
+      const allValues = datasets.flatMap(ds =>
+          (ds.data || []).map(v => Number(v) || 0)
       );
-      const niceMax = Math.ceil(maxVal * 1.3) || 4;
-
-      // Horizontal grid lines and Y-axis labels
+  
+      const maxValue = Math.max(...allValues, 1);
+      const niceMax = Math.ceil(maxValue * 1.2) || 5;
       const steps = 4;
+  
+      // Draw dataset legend
+      let legendX = padLeft;
+  
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+  
+      datasets.forEach(dataset => {
+          const color = dataset.borderColor ||
+              dataset.backgroundColor || PALETTE.teal;
+  
+          const legendLabel = dataset.label || '';
+  
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(legendX + 5, 15, 5, 0, Math.PI * 2);
+          ctx.fill();
+  
+          ctx.fillStyle = PALETTE.ink;
+          ctx.fillText(legendLabel, legendX + 16, 15);
+  
+          legendX += ctx.measureText(legendLabel).width + 38;
+      });
+  
+      // Y-axis grid and numbers
       ctx.strokeStyle = PALETTE.lineSoft;
       ctx.lineWidth = 1;
-
-      for (let s = 0; s <= steps; s++) {
-        const gy = padTop + ch - (s / steps) * ch;
-
-        ctx.beginPath();
-        ctx.moveTo(padLeft, gy);
-        ctx.lineTo(padLeft + cw, gy);
-        ctx.stroke();
-
-        ctx.font = '10px "Inter", "Helvetica Neue", sans-serif';
-        ctx.fillStyle = PALETTE.muted;
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(
-          Math.round((s / steps) * niceMax),
-          padLeft - 6,
-          gy
-        );
-      }
-
-      // Render each dataset as a separate line
-      series.forEach(item => {
-        const points = item.values.map((value, index) => ({
-          x: padLeft +
-            (index / Math.max(1, labels.length - 1)) * cw,
-          y: padTop + ch - (value / niceMax) * ch,
-          val: value
-        }));
-
-        if (!points.length) return;
-
-        ctx.beginPath();
-        ctx.moveTo(points[0].x, points[0].y);
-
-        for (let i = 1; i < points.length; i++) {
-          ctx.lineTo(points[i].x, points[i].y);
-        }
-
-        ctx.strokeStyle = item.color;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        points.forEach(point => {
-          ctx.beginPath();
-          ctx.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
-          ctx.fillStyle = item.color;
-          ctx.fill();
-        });
-      });
-
-      // X-axis date labels
-      const labelStep = Math.max(1, Math.floor(labels.length / 5));
-
-      ctx.font = '10px "Inter", "Helvetica Neue", sans-serif';
+      ctx.font = '10px Inter, sans-serif';
       ctx.fillStyle = PALETTE.muted;
-      ctx.textBaseline = 'top';
-
-      for (let i = 0; i < labels.length; i += labelStep) {
-        const px = padLeft +
-          (i / Math.max(1, labels.length - 1)) * cw;
-
-        ctx.textAlign = i === 0 ? 'left' : 'center';
-        ctx.fillText(labels[i], px, padTop + ch + 8);
-      }
-
-      // Legend
-      let legendX = padLeft;
-      ctx.font = '10px "Inter", "Helvetica Neue", sans-serif';
+      ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-
-      series.forEach(item => {
-        ctx.fillStyle = item.color;
-        ctx.fillRect(legendX, 10, 9, 9);
-
-        ctx.fillStyle = PALETTE.muted;
-        ctx.textAlign = 'left';
-        ctx.fillText(item.label, legendX + 14, 14);
-
-        legendX += ctx.measureText(item.label).width + 28;
+  
+      for (let i = 0; i <= steps; i++) {
+          const y = padTop + ch - (i / steps) * ch;
+  
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + cw, y);
+          ctx.stroke();
+  
+          ctx.fillText(
+              Math.round((i / steps) * niceMax),
+              padLeft - 8,
+              y
+          );
+      }
+  
+      // X-axis dates
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+  
+      labels.forEach((label, i) => {
+          const x = padLeft +
+              (labels.length > 1
+                  ? (i / (labels.length - 1)) * cw
+                  : cw / 2);
+  
+          ctx.fillText(label, x, padTop + ch + 10);
       });
+  
+      // Draw smooth lines
+      datasets.forEach(dataset => {
+          const values = dataset.data || [];
+  
+          const color = dataset.borderColor ||
+              dataset.backgroundColor || PALETTE.teal;
+  
+          const points = values.map((value, i) => ({
+              x: padLeft +
+                  (values.length > 1
+                      ? (i / (values.length - 1)) * cw
+                      : cw / 2),
+              y: padTop + ch -
+                  ((Number(value) || 0) / niceMax) * ch
+          }));
+  
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 3;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 0;
+  
+          if (points.length > 0) {
+              ctx.beginPath();
+              ctx.moveTo(points[0].x, points[0].y);
+  
+              // Smooth curve using quadratic control points
+              for (let i = 1; i < points.length; i++) {
+                  const previous = points[i - 1];
+                  const current = points[i];
+  
+                  const midX = (previous.x + current.x) / 2;
+                  const midY = (previous.y + current.y) / 2;
+  
+                  ctx.quadraticCurveTo(
+                      previous.x,
+                      previous.y,
+                      midX,
+                      midY
+                  );
+  
+                  if (i === points.length - 1) {
+                      ctx.lineTo(current.x, current.y);
+                  }
+              }
+  
+              ctx.stroke();
+              ctx.shadowBlur = 0;
+              ctx.shadowColor = 'transparent';
+  
+              // Draw data point markers
+              points.forEach(point => {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 10;
+                
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.shadowBlur = 0;
+                ctx.shadowColor = 'transparent';
+              });
+          }
+      });
+  }
+
+    _renderHorizontalBar(w, h, labels, values, colors) {
+      const ctx = this.ctx;
+  
+      const padTop = 20;
+      const padBottom = 35;
+      const padLeft = 115;
+      const padRight = 35;
+  
+      const cw = w - padLeft - padRight;
+      const ch = h - padTop - padBottom;
+  
+      const numValues = values.map(v => Number(v) || 0);
+      const maxVal = Math.max(...numValues, 1);
+      const niceMax = Math.max(4, Math.ceil(maxVal * 1.2));
+  
+      const steps = 4;
+      const rowH = ch / labels.length;
+      const barH = Math.min(22, rowH * 0.48);
+  
+      // X-axis grid lines and numerical labels
+      ctx.strokeStyle = PALETTE.lineSoft;
+      ctx.lineWidth = 1;
+  
+      for (let s = 0; s <= steps; s++) {
+          const x = padLeft + (s / steps) * cw;
+  
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, padTop + ch);
+          ctx.stroke();
+  
+          ctx.font = '600 11px "Inter", sans-serif';
+          ctx.fillStyle = PALETTE.muted;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+  
+          ctx.fillText(
+              Math.round((s / steps) * niceMax),
+              x,
+              padTop + ch + 10
+          );
+      }
+  
+      // Priority bars
+      for (let i = 0; i < labels.length; i++) {
+          const cy = padTop + i * rowH + rowH / 2;
+          const by = cy - barH / 2;
+          const val = numValues[i];
+  
+          // Priority label
+          ctx.font = '700 13px "Plus Jakarta Sans", "Inter", sans-serif';
+          ctx.fillStyle = Array.isArray(colors)
+            ? colors[i]
+            :colors ;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(labels[i], padLeft - 12, cy);
+  
+          // Background track
+          ctx.beginPath();
+          ctx.fillStyle = PALETTE.lineSoft;
+          drawRoundRect(ctx, padLeft, by, cw, barH, 5);
+          ctx.fill();
+  
+          // Individual priority colour
+          const barColor =
+              Array.isArray(colors) && colors[i]
+                  ? colors[i]
+                  : PALETTE.teal;
+  
+          // Actual bar
+          const barW = val > 0
+              ? (val / niceMax) * cw
+              : 0;
+  
+          if (barW > 0) {
+              ctx.beginPath();
+              ctx.fillStyle = barColor;
+              drawRoundRect(ctx, padLeft, by, barW, barH, 5);
+              ctx.fill();
+          }
+  
+          // Count beside each bar
+          ctx.font = '700 12px "Inter", sans-serif';
+          ctx.fillStyle = PALETTE.ink;
+          ctx.textAlign = 'left';
+          ctx.fillText(
+              String(val),
+              padLeft + Math.max(barW, 0) + 8,
+              cy
+          );
+      }
     }
   }
 
@@ -799,3 +882,4 @@
     initAnalyticsCharts();
   });
 })();
+
