@@ -2,7 +2,9 @@
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from extensions import utcnow
 from models.issue import Issue
+from services import duplicate_ranker
 from services.classification_service import ClassificationService
 from services.issue_service import IssueService
 
@@ -150,7 +152,7 @@ class ResolutionAssistant:
         description: str = "",
         exclude_issue_id: int | None = None,
         top_k: int = 5,
-        threshold: float = 0.25,
+        threshold: float = 0.08,
     ) -> list[dict]:
         """
         Find semantically similar issues within a project using TF-IDF + cosine similarity.
@@ -214,7 +216,18 @@ class ResolutionAssistant:
                 ))
 
         scored_matches.sort(key=lambda pair: pair[0], reverse=True)
-        return [item for _, item in scored_matches[:top_k]]
+        matches = [item for _, item in scored_matches]
+        if len(matches) > 1:
+            # The cut-off above decides what qualifies; the ranker decides the order.
+            now = utcnow()
+            order = duplicate_ranker.rank(
+                title, description, now,
+                [(c.id, c.title, c.description, c.created_at) for c in candidates],
+            )
+            if order is not None:
+                position = {issue_id: i for i, issue_id in enumerate(order)}
+                matches.sort(key=lambda m: position.get(m['id'], len(position)))
+        return matches[:top_k]
 
     @classmethod
     def get_suggestions(cls, issue):
